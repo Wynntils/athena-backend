@@ -81,7 +81,7 @@
                             </table>
                         </div>
                         <div class="text-center">
-                            {{ $crashReports->appends(['showHandled' => $showHandled])->links() }}
+                            {{ $crashReports->links() }}
                         </div>
                     @endif
                 </div>
