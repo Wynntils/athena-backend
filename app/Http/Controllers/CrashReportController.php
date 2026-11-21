@@ -11,6 +11,15 @@ use Illuminate\Http\Request;
 class CrashReportController extends Controller
 {
     /**
+     * Trace fragments that cause a crash report to be discarded.
+     *
+     * @var list<string>
+     */
+    private static array $ignoredTraceFragments = [
+        'com.moonsworth',
+    ];
+
+    /**
      * Submit a crash report
      */
     public function report(Request $request): CrashReportResource
@@ -20,6 +29,14 @@ class CrashReportController extends Controller
         ]);
 
         $trace = $request->post('trace');
+
+        if ($this->shouldIgnoreTrace($trace)) {
+            return new CrashReportResource([
+                'message' => 'Crash report ignored.',
+                'hash' => null,
+            ]);
+        }
+
         // Get version from user agent
         $versionString = str($request->userAgent());
 
@@ -81,6 +98,14 @@ class CrashReportController extends Controller
             'message' => 'Crash report logged successfully.',
             'hash' => $crashReport->trace_hash,
         ]);
+    }
+
+    /**
+     * Determine whether a crash trace should be discarded instead of stored.
+     */
+    private function shouldIgnoreTrace(string $trace): bool
+    {
+        return str($trace)->contains(self::$ignoredTraceFragments);
     }
 
     public function setHandled(Request $request, CrashReport $crashReport)
@@ -174,7 +199,7 @@ class CrashReportController extends Controller
             });
         }
 
-        $crashReports = $crashReports->orderByDesc('updated_at')->paginate(10);
+        $crashReports = $crashReports->orderByDesc('updated_at')->paginate(10)->withQueryString();
 
         return response()
             ->view('crash.index', [
