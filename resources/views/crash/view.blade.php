@@ -7,6 +7,7 @@
 @push('header')
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.css">
     <script src="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.js"></script>
+    <link rel="stylesheet" href="{{ asset('css/crash.css') }}">
 @endpush
 
 @section('content')
@@ -32,14 +33,21 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-12">
-                            <pre><code>{{ $crashReport->trace }}</code></pre>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h5 class="mb-0">Stack trace</h5>
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-outline-secondary" id="toggleTrace">Expand</button>
+                                    <button type="button" class="btn btn-outline-secondary" id="copyTrace">Copy</button>
+                                </div>
+                            </div>
+                            <pre class="crash-trace" id="crashTrace"><code>{{ $crashReport->trace }}</code></pre>
                         </div>
                     </div>
                     <div class="row mt-3">
                         <div class="col-sm-12 col-md-6">
-                            <h5>Occurrences</h5>
-                            <div class="table-responsive">
-                                <table class="table">
+                            <h5>Occurrences <span class="badge rounded-pill text-bg-secondary align-middle">{{ count($crashReport->occurrences) }}</span></h5>
+                            <div class="table-responsive occurrences-scroll">
+                                <table class="table table-sm table-striped table-hover">
                                     <thead>
                                     <tr>
                                         <th scope="col">Version</th>
@@ -57,7 +65,7 @@
                                 </table>
                             </div>
                         </div>
-                        <div class="col-sm-12 col-md-6">
+                        <div class="col-sm-12 col-md-6 mt-3 mt-md-0">
                             <h5>Statistics</h5>
                             <ul class="list-group">
                                 <li class="list-group-item d-flex justify-content-between align-items-center">
@@ -117,6 +125,26 @@
 
 @push('scripts')
     <script>
+        const crashTrace = document.querySelector('#crashTrace')
+        const toggleTraceButton = document.querySelector('#toggleTrace')
+        const copyTraceButton = document.querySelector('#copyTrace')
+
+        toggleTraceButton.addEventListener('click', function () {
+            const isExpanded = crashTrace.classList.toggle('is-expanded')
+            toggleTraceButton.innerText = isExpanded ? 'Collapse' : 'Expand'
+        })
+
+        copyTraceButton.addEventListener('click', function () {
+            const markdownTrace = '```java\n' + crashTrace.innerText.trim() + '\n```'
+
+            navigator.clipboard.writeText(markdownTrace).then(() => {
+                copyTraceButton.innerText = 'Copied!'
+                setTimeout(() => {
+                    copyTraceButton.innerText = 'Copy'
+                }, 1500)
+            })
+        })
+
         const handledSwitch = document.querySelector('#handledSwitch')
         handledSwitch.addEventListener('change', function () {
             const url = "{{ route('crash.handled', ['crashReport' => $crashReport->trace_hash]) }}"
