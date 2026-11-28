@@ -5,51 +5,53 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Athena Crash Reporting')</title>
+    <meta name="color-scheme" content="dark light">
+    <title>@yield('title', 'Crash reports') · Athena</title>
+    <link rel="icon" href="https://cdn.wynntils.com/athena_logo_1600x1600.png">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ asset('css/athena.css') }}">
     @stack('header')
 </head>
 <body>
 
-<nav class="navbar navbar-dark navbar-expand-lg bg-body-tertiary bg-dark" data-bs-theme="dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="#">Athena Backend</a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
-            @auth
-            <div class="navbar-nav">
-                <a class="nav-link {{ Route::is('crash.index') ? 'active' : '' }}" href="{{ route('crash.index') }}">Crash
-                    Reports</a>
-            </div>
-            <div class="navbar-nav">
-                <a class="nav-link dropdown-toggle" href="#" id="navbarDropdown" role="button"
-                   data-bs-toggle="dropdown" aria-expanded="false">
-                    {{ Auth::user()->username }}
-                </a>
-                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
-                    <li><a class="dropdown-item" href="{{ route('user.getInfo', ['user' => Auth::id() ]) }}">Profile</a></li>
-                    <li><hr class="dropdown-divider"></li>
-                    <li>
-                        <form action="{{ route('auth.logout') }}" method="post">
-                            @csrf
-                            <button type="submit" class="dropdown-item">Logout</button>
-                        </form>
-                    </li>
-                </ul>
-            @else
-                <a class="nav-link {{ Route::is('auth.login') ? 'active' : '' }}" href="{{ route('auth.login') }}">Login</a>
-            @endauth
-                </div>
-            </div>
-    </div>
-</nav>
+<header class="app-bar">
+    <a class="app-brand" href="{{ auth()->check() ? route('crash.index') : route('auth.login') }}">
+        <img src="https://cdn.wynntils.com/athena_logo_1600x1600.png" alt="">
+        Athena <span>Wynntils</span>
+    </a>
 
-<div class="container-fluid mt-4">
+    @auth
+        <nav class="app-nav" aria-label="Main">
+            <a class="{{ Route::is('crash.*') && ! Route::is('crash.ignored.*') ? 'active' : '' }}" href="{{ route('crash.index') }}">Crash reports</a>
+            <a class="{{ Route::is('crash.ignored.*') ? 'active' : '' }}" href="{{ route('crash.ignored.index') }}">Ignore list</a>
+        </nav>
+
+        <div class="app-user dropdown">
+            <button class="app-user-button" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="app-avatar">{{ str(Auth::user()->username)->substr(0, 1) }}</span>
+                <span class="app-username">{{ Auth::user()->username }}</span>
+                <i class="bi bi-chevron-down small" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li><a class="dropdown-item" href="{{ route('user.getInfo', ['user' => Auth::id()]) }}">Profile</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form action="{{ route('auth.logout') }}" method="post">
+                        @csrf
+                        <button type="submit" class="dropdown-item">Sign out</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    @endauth
+</header>
+
+<main class="app-main">
     @yield('content')
-</div>
+</main>
+
+@stack('modals')
 
 <script src="{{ asset('js/app.js') }}"></script>
 

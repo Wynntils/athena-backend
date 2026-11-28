@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CrashReportController;
+use App\Http\Controllers\IgnoredTraceFragmentController;
 use App\Http\Controllers\WynntilsOAuthController;
 use Illuminate\Support\Facades\Route;
 
@@ -29,11 +30,20 @@ Route::get('oauth/{provider}', [WynntilsOAuthController::class, 'redirectToProvi
 Route::get('oauth/{provider}/callback', [WynntilsOAuthController::class, 'handleProviderCallback'])->name('oauth.callback');
 
 Route::prefix('crash')->middleware(['auth', 'staff'])->group(static function () {
-    Route::get('view/{crashReport}', [CrashReportController::class, 'view'])->name('crash.view');
     Route::get('/', [CrashReportController::class, 'index'])->name('crash.index');
-    Route::put('/{crashReport}/handled', [CrashReportController::class, 'setHandled'])->name('crash.handled');
-    Route::put('/{crashReport}/comment', [CrashReportController::class, 'addComment'])->name('crash.comment');
-    Route::delete('/{crashReport}/comment', [CrashReportController::class, 'deleteComment'])->name('crash.comment.delete');
+    Route::get('view/{crashReport}', [CrashReportController::class, 'view'])->name('crash.view');
+    Route::get('combined/{combinedCrashReport}', [CrashReportController::class, 'viewCombined'])->name('crash.combined.view');
+    Route::put('combined/{combinedCrashReport}/handled', [CrashReportController::class, 'setHandled'])->name('crash.handled');
+    Route::put('combined/{combinedCrashReport}/muted', [CrashReportController::class, 'setMuted'])->name('crash.muted');
+    Route::put('combined/{combinedCrashReport}/comment', [CrashReportController::class, 'addComment'])->name('crash.comment');
+    Route::delete('combined/{combinedCrashReport}/comment', [CrashReportController::class, 'deleteComment'])->name('crash.comment.delete');
+    Route::post('combined/{combinedCrashReport}/merge', [CrashReportController::class, 'merge'])->name('crash.combined.merge');
+    Route::post('combined/{combinedCrashReport}/split', [CrashReportController::class, 'split'])->name('crash.combined.split');
+    Route::delete('combined/{combinedCrashReport}', [CrashReportController::class, 'destroy'])->name('crash.combined.delete');
+    Route::post('actions/{crashReportAction}/undo', [CrashReportController::class, 'undo'])->name('crash.action.undo');
+    Route::get('ignored', [IgnoredTraceFragmentController::class, 'index'])->name('crash.ignored.index');
+    Route::post('ignored', [IgnoredTraceFragmentController::class, 'store'])->name('crash.ignored.store');
+    Route::delete('ignored/{ignoredTraceFragment}', [IgnoredTraceFragmentController::class, 'destroy'])->name('crash.ignored.destroy');
 });
 
 Route::prefix('auth')->name('auth.')->group(static function () {
