@@ -333,7 +333,7 @@
                     <p class="mb-0 text-muted-soft">If the same crash is reported again, it will show up as a new crash report.</p>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" autofocus>Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-danger-solid">
                         <i class="bi bi-trash3" aria-hidden="true"></i>Delete crash report
                     </button>
