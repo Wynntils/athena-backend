@@ -68,7 +68,7 @@ class CombinedCrashReport extends Model
 
     public function scopeUnhandled(Builder $query): void
     {
-        $query->where('handled', 'false');
+        $query->whereRaw('handled = false');
     }
 
     public function scopeMuted(Builder $query): void

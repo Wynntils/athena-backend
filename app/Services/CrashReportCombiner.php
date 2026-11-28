@@ -166,7 +166,7 @@ class CrashReportCombiner
     {
         return DB::transaction(function () use ($source, $crashReports, $user): CrashReportAction {
             $combinedCrashReport = new CombinedCrashReport([
-                'combine_hash' => md5('manual:'.Str::uuid()),
+                'combine_hash' => hash('sha256', 'manual:'.Str::uuid()),
                 'handled' => $source->handled,
                 'handled_version' => $source->handled_version,
                 'comments' => [],
@@ -394,10 +394,10 @@ class CrashReportCombiner
         $combinablePrefix = $this->combinablePrefix($trace);
 
         if ($combinablePrefix === null) {
-            return md5('standalone:'.$traceHash);
+            return hash('sha256', 'standalone:'.$traceHash);
         }
 
-        return md5('combined:'.implode("\n", $combinablePrefix));
+        return hash('sha256', 'combined:'.implode("\n", $combinablePrefix));
     }
 
     /**

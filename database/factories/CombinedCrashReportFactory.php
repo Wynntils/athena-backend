@@ -17,7 +17,7 @@ class CombinedCrashReportFactory extends Factory
     public function definition(): array
     {
         return [
-            'combine_hash' => $this->faker->unique()->md5(),
+            'combine_hash' => $this->faker->unique()->sha256(),
             'handled' => false,
             'handled_version' => null,
             'comments' => [],

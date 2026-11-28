@@ -109,6 +109,6 @@ class CrashReport extends Model
 
     public function scopeUnhandled(Builder $query): void
     {
-        $query->where('handled', 'false');
+        $query->whereRaw('handled = false');
     }
 }
