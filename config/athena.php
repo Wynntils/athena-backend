@@ -17,6 +17,16 @@ return [
         'token' => env('CAPE_TOKEN'),
     ],
 
+    'crash_reports' => [
+        'spike' => [
+            // A combination spikes when its last 24 hours reach both the minimum and the multiplier times its baseline daily average.
+            'min_occurrences' => (int) env('CRASH_SPIKE_MIN_OCCURRENCES', 10),
+            'multiplier' => (float) env('CRASH_SPIKE_MULTIPLIER', 3),
+            'baseline_days' => (int) env('CRASH_SPIKE_BASELINE_DAYS', 7),
+            'cooldown_hours' => (int) env('CRASH_SPIKE_COOLDOWN_HOURS', 24),
+        ],
+    ],
+
     'webhook' => [
         'discord' => [
             'webhook' => [

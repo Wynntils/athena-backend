@@ -21,6 +21,7 @@ class Kernel extends ConsoleKernel
         $schedule->job(new \App\Jobs\Cache\RefreshItemWeightsCache)->hourly()->onOneServer();
         $schedule->job(new \App\Jobs\Cache\RefreshWorldEventsCache)->everyTwoMinutes()->onOneServer();
         $schedule->job(new \App\Jobs\Cache\RefreshLootPoolsCache)->everyThirtyMinutes()->onOneServer();
+        $schedule->command('crash-reports:detect-spikes')->everyFifteenMinutes()->onOneServer()->withoutOverlapping();
     }
 
     /**

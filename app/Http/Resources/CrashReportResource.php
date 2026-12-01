@@ -10,7 +10,7 @@ class CrashReportResource extends JsonResource
     public static $wrap = null;
 
     /**
-     * @return array{message: string, hash: string}
+     * @return array{message: string, hash: ?string}
      */
     public function toArray(Request $request): array
     {
