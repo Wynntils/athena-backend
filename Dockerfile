@@ -1,7 +1,7 @@
 FROM php:8.5-apache
 
 ADD --chmod=0755 https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
-RUN install-php-extensions pdo_pgsql pgsql intl gmp gd bcmath pcntl zip redis uuid opcache @composer
+RUN install-php-extensions pdo_pgsql pgsql intl gmp gd imagick bcmath pcntl zip redis uuid opcache @composer
 
 COPY docker/apache-site.conf /etc/apache2/sites-available/000-default.conf
 RUN a2enmod rewrite headers remoteip \
