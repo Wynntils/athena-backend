@@ -184,7 +184,20 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
         $cosmeticInfo = $this->cosmetic_info ?? [];
         $capeTexture = $cosmeticInfo['capeTexture'] ?? '';
 
-        return ! empty($capeTexture) && Storage::disk('approved')->exists($capeTexture);
+        if (empty($capeTexture) || ! Storage::disk('approved')->exists($capeTexture)) {
+            return false;
+        }
+
+        return $this->canUseAnimatedCape() || ! CosmeticAsset::bySha($capeTexture)->first()?->isAnimated();
+    }
+
+    public function canUseAnimatedCape(): bool
+    {
+        return in_array($this->account_type, [
+            AccountType::DONATOR,
+            AccountType::CONTENT_TEAM,
+            AccountType::MODERATOR,
+        ], true);
     }
 
     public function hasPart($part): bool

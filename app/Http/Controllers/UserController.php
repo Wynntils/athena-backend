@@ -273,13 +273,7 @@ class UserController extends Controller
             }
         }
 
-        $canAnimate = in_array($user->account_type, [
-            AccountType::DONATOR,
-            AccountType::CONTENT_TEAM,
-            AccountType::MODERATOR,
-        ], true);
-
-        if ($animated && ! $canAnimate) {
+        if ($animated && ! $user->canUseAnimatedCape()) {
             return response()->json(['message' => 'Animated capes require a Donator account or higher.'], 403);
         }
 
