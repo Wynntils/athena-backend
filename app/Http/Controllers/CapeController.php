@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\MaskType;
-use App\Events\CapeSubmittedEvent;
 use App\Http\Libraries\CapeManager;
 use App\Http\Requests\CapeRequest;
 use App\Models\User;
@@ -116,7 +115,6 @@ class CapeController extends Controller
         }
 
         $sha = $this->manager->queueCape($image, $username);
-        CapeSubmittedEvent::dispatch($username);
 
         return response()->json(['message' => 'The cape has been queued for approval.', 'sha-1' => $sha]);
     }

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AccountType;
-use App\Events\CapeSubmittedEvent;
 use App\Http\Libraries\CapeManager;
 use App\Http\Requests\UserRequest;
 use App\Http\Resources\UserResource;
@@ -216,7 +215,6 @@ class UserController extends Controller
         ];
 
         $sha = $this->capeManager->queueCape($image, $user->username, true, $user, $metadata);
-        CapeSubmittedEvent::dispatch($user->username);
         Cache::forget('capes.list');
 
         return response()->json([

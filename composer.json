@@ -8,7 +8,6 @@
     "require": {
         "php": "^8.5",
         "ext-pdo": "*",
-        "br33f/php-ga4-mp": "^0.1.6",
         "composer/semver": "*",
         "dedoc/scramble": "^0.13.10",
         "graham-campbell/github": "^13.0",
