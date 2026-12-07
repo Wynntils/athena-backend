@@ -37,7 +37,7 @@ class AuthController extends Controller
     public function responseEncryption(AuthRequest $request): AuthResponseResource|JsonResponse
     {
         try {
-            [$profile] = $this->auth->getGameProfile($request->validated('username'), $request->validated('key'));
+            $profile = $this->auth->getGameProfile($request->validated('username'), $request->validated('key'));
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }
