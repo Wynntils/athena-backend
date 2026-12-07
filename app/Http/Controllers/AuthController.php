@@ -65,7 +65,8 @@ class AuthController extends Controller
         $response = [];
         $response['message'] = 'Authentication code generated.';
         $response['authToken'] = $user->auth_token;
-        $response['configFiles'] = $user->getConfigs();
+        // Legacy config storage is gone, but the mod still reads this field as a JSON object.
+        $response['configFiles'] = new \stdClass;
         $response['hashes'] = [
             'guildList' => Cache::get('cache.guildList.hash'),
             'serverList' => Cache::get('cache.serverList.hash'),

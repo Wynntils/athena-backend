@@ -4,7 +4,6 @@ namespace App\Models;
 
 use App\Enums\AccountType;
 use App\Enums\DonatorType;
-use ArrayObject;
 use Illuminate\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Access\Authorizable as AuthorizableContract;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
@@ -12,7 +11,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Auth\Access\Authorizable;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -96,60 +94,6 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
             'username' => $username,
         ];
         $this->save();
-    }
-
-    public function getConfigs(): ArrayObject
-    {
-        $files = new ArrayObject;
-        $configs = Storage::disk('configs');
-        foreach ($configs->files($this->id) as $file) {
-            $files[basename($file)] = zlib_decode($configs->get($file));
-        }
-
-        return $files;
-    }
-
-    public function uploadConfig(UploadedFile $file): bool
-    {
-        return Storage::disk('configs')->put($this->id.'/'.$file->getClientOriginalName(), zlib_encode(json_encode(json_decode(file_get_contents($file))), ZLIB_ENCODING_DEFLATE));
-    }
-
-    public function getConfigAmount(): int
-    {
-        return count(Storage::disk('configs')->files($this->id));
-    }
-
-    public function deleteConfig(string $file): bool
-    {
-        $configs = Storage::disk('configs');
-
-        if (! $configs->exists($this->id.'/'.$file)) {
-            return false;
-        }
-
-        $configs->delete($this->id.'/'.$file);
-
-        return true;
-    }
-
-    public function getConfig(string $file): ?string
-    {
-        $configs = Storage::disk('configs');
-
-        if (! $configs->exists($this->id.'/'.$file)) {
-            return null;
-        }
-
-        return json_encode(json_decode(zlib_decode($configs->get($this->id.'/'.$file))));
-    }
-
-    public function getConfigFiles(): array
-    {
-        $configs = Storage::disk('configs');
-
-        return collect($configs->files($this->id))->map(function ($file) {
-            return basename($file);
-        })->toArray();
     }
 
     public function scopeByDiscordId(Builder $query, string $id): void

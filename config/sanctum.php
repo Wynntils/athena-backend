@@ -54,6 +54,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Inactivity Expiration Minutes
+    |--------------------------------------------------------------------------
+    |
+    | Personal access tokens (web sign-ins) stop working once they have not
+    | been used for this many minutes, and are pruned daily after that.
+    | Counted from last_used_at, or created_at for never-used tokens.
+    |
+    */
+
+    'inactivity_expiration' => 60 * 24 * 30,
+
+    /*
+    |--------------------------------------------------------------------------
     | Token Prefix
     |--------------------------------------------------------------------------
     |

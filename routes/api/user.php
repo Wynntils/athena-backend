@@ -5,8 +5,6 @@ use App\Http\Controllers\UserController;
 Route::controller(UserController::class)->group(static function () {
     // Game mod routes — authenticated via authToken header
     Route::middleware(['auth:token'])->group(static function () {
-        Route::get('getConfigs', 'getConfigs')->name('getConfigs');
-        Route::post('uploadConfigs', 'uploadConfigs')->name('uploadConfigs');
         Route::post('updateDiscord', 'updateDiscord')->name('updateDiscord');
     });
 

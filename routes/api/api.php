@@ -18,7 +18,6 @@ Route::controller(LegacyApiController::class)
     ->middleware('athena.token')->group(static function () {
         Route::post('getUser/{apiKey}', 'getUserData')->name('getUser');
         Route::post('getLinkedUsers/{apiKey}', 'getLinkedUsersData')->name('getLinkedUsers');
-        Route::post('getUserConfig/{apiKey}', 'getUserConfig')->name('getUserConfig');
         Route::post('setAccountType/{apiKey}', 'setAccountType')->name('setAccountType');
         Route::post('updateCosmetics/{apiKey}', 'updateCosmetics')->name('updateCosmetics');
         Route::post('setGuildColor/{apiKey}', 'setGuildColor')->name('setGuildColor');

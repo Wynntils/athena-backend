@@ -89,32 +89,6 @@ class LegacyApiController extends Controller
         return ['message' => 'Invalid password.'];
     }
 
-    #[ExcludeRouteFromDocs]
-    public function getUserConfig(LegacyApiRequest $request)
-    {
-        $user = $this->getUser($request->validated('user'));
-        $lookup = $request->validated('configName');
-        if ($lookup === 'list') {
-            return ['result' => $user->getConfigFiles()];
-        }
-
-        $config = $user->getConfig($lookup);
-
-        if ($config === null) {
-            return ['message' => 'Config not found.'];
-        }
-
-        try {
-            $result = [];
-            $result['message'] = "Successfully located user '$lookup' configuration.";
-            $result['result'] = json_decode($config, true, 512, JSON_THROW_ON_ERROR);
-
-            return $result;
-        } catch (\JsonException $e) {
-            return ['message' => "Failed to parse user '$lookup' configuration.", $config];
-        }
-    }
-
     private function toLegacyArray(User $user): array
     {
         $discordInfo = $user->discord_info ?? [];
