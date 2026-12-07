@@ -100,6 +100,7 @@ class CrashReportCombiner
                 'merged_combine_hashes' => $target->merged_combine_hashes ?? [],
                 'handled' => $target->handled,
                 'handled_version' => $target->handled_version,
+                'handled_at' => $target->handled_at?->toIso8601String(),
                 'created_at' => $target->created_at?->toIso8601String(),
                 'updated_at' => $target->updated_at?->toIso8601String(),
             ];
@@ -112,6 +113,7 @@ class CrashReportCombiner
                 ->all();
             $target->handled = $isHandled;
             $target->handled_version = $isHandled ? $this->highestVersion([$source->handled_version, $target->handled_version]) : null;
+            $target->handled_at = $isHandled ? $this->latestHandledAt($source, $target) : null;
             $target->comments = $this->mergeComments([$target->comments ?? [], $source->comments ?? []]);
             $target->created_at = $source->created_at->min($target->created_at);
             $target->updated_at = $source->updated_at->max($target->updated_at);
@@ -135,6 +137,7 @@ class CrashReportCombiner
                         'merged_combine_hashes' => $source->merged_combine_hashes ?? [],
                         'handled' => $source->handled,
                         'handled_version' => $source->handled_version,
+                        'handled_at' => $source->handled_at?->toIso8601String(),
                         'muted_at' => $source->muted_at?->toIso8601String(),
                         'muted_by' => $source->muted_by,
                         'comments' => $source->comments ?? [],
@@ -171,6 +174,7 @@ class CrashReportCombiner
                 'handled_version' => $source->handled_version,
                 'comments' => [],
             ]);
+            $combinedCrashReport->handled_at = $source->handled_at;
             $combinedCrashReport->created_at = $crashReports->pluck('created_at')->filter()->min() ?? now();
             $combinedCrashReport->updated_at = $crashReports->pluck('updated_at')->filter()->max() ?? now();
             $combinedCrashReport->timestamps = false;
@@ -289,6 +293,11 @@ class CrashReportCombiner
             'created_at' => $snapshot['created_at'],
             'updated_at' => $snapshot['updated_at'],
         ]);
+
+        if (array_key_exists('handled_at', $snapshot)) {
+            $source->handled_at = $snapshot['handled_at'];
+        }
+
         $source->timestamps = false;
         $source->save();
 
@@ -313,6 +322,10 @@ class CrashReportCombiner
         if ($target->handled === $after['handled'] && $target->handled_version === $after['handled_version']) {
             $target->handled = $before['handled'];
             $target->handled_version = $before['handled_version'];
+
+            if (array_key_exists('handled_at', $before)) {
+                $target->handled_at = $before['handled_at'];
+            }
         }
 
         if ($target->updated_at?->toIso8601String() === $after['updated_at']) {
@@ -346,6 +359,7 @@ class CrashReportCombiner
 
         $source->handled = $isHandled;
         $source->handled_version = $isHandled ? $this->highestVersion([$source->handled_version, $splitCombination->handled_version]) : null;
+        $source->handled_at = $isHandled ? $this->latestHandledAt($source, $splitCombination) : null;
         $source->comments = $this->mergeComments([$source->comments ?? [], $splitCombination->comments ?? []]);
         $source->updated_at = $source->updated_at->max($splitCombination->updated_at);
         $source->timestamps = false;
@@ -355,6 +369,14 @@ class CrashReportCombiner
         $splitCombination->delete();
 
         return $source;
+    }
+
+    /**
+     * When combinations are joined and stay handled, the retention period runs from the most recent handling.
+     */
+    private function latestHandledAt(CombinedCrashReport ...$combinedCrashReports): Carbon
+    {
+        return collect($combinedCrashReports)->pluck('handled_at')->filter()->max() ?? now();
     }
 
     /**
