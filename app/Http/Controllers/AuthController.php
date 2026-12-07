@@ -14,7 +14,6 @@ use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Cache;
 use Ramsey\Uuid\Uuid;
-use Storage;
 
 #[Group('Auth')]
 class AuthController extends Controller
@@ -37,15 +36,8 @@ class AuthController extends Controller
      */
     public function responseEncryption(AuthRequest $request): AuthResponseResource|JsonResponse
     {
-        if (config('app.debug') !== false) {
-            // Useful for debugging requests
-            Storage::put('request.json', $request->getContent());
-        }
-
         try {
-            [$profile, $sharedKey, $publicKey, $serverId] = $this->auth->getGameProfile($request->validated('username'), $request->validated('key'));
-
-            // Store request, profile and serverId
+            $profile = $this->auth->getGameProfile($request->validated('username'), $request->validated('key'));
         } catch (\Exception $e) {
             return response()->json(['message' => $e->getMessage()], 400);
         }
@@ -57,10 +49,6 @@ class AuthController extends Controller
         if (! array_key_exists('id', $profile)) {
             //            Notifications::log('<@&980223126619176960>', "Unknown Profile for `{$request->validated('username')}`", "```json\n" . json_encode($profile, JSON_PRETTY_PRINT) . '```');
             return response()->json(['message' => 'The provided username or key is invalid'], 401);
-        }
-
-        if ($profile['name'] === 'Scyu_') {
-            Storage::put('request.json', $request->getContent()."\n\n".json_encode($profile, JSON_PRETTY_PRINT)."\n\n".base64_encode($sharedKey)."\n\n".base64_encode($publicKey)."\n\n".$serverId);
         }
 
         $user = User::where('id', Uuid::fromString($profile['id'])->toString())->first();

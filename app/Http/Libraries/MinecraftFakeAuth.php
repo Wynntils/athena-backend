@@ -36,7 +36,7 @@ class MinecraftFakeAuth
 
         $url = sprintf(config('athena.api.mojang.auth'), $username, $serverId);
 
-        return [\Http::get($url)->json(), $sharedKey, $this->getPublicKey(), $serverId];
+        return \Http::get($url)->json();
     }
 
     private function privateKey(): OpenSSLAsymmetricKey

@@ -137,7 +137,7 @@ class Handler extends ExceptionHandler
                         'client' => $client ?? null,
                         'modloader' => $modloader ?? null,
                     ],
-                    'input' => $request->post(),
+                    'input' => array_keys($request->post()),
                     'files' => collect($request->allFiles())
                         ->filter(function ($config) {
                             return $config instanceof \Illuminate\Http\UploadedFile;
