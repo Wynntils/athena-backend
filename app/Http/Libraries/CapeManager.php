@@ -13,6 +13,7 @@ use Carbon\Carbon;
 use DiscordWebhook\EmbedColor;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Imagick;
 use Intervention\Image\Facades\Image as ImageFactory;
 use Intervention\Image\Image;
@@ -30,6 +31,8 @@ class CapeManager
         // '12-25' => 'christmas',
         // '12-31' => 'newYearsEve',
     ];
+
+    private const STATIC_PREFIX = 'static/';
 
     private \Illuminate\Contracts\Filesystem\Filesystem $queue;
 
@@ -54,9 +57,39 @@ class CapeManager
     public function getCape($capeId): ?string
     {
         return match (true) {
-            $this->isApproved($capeId) => $this->approved->path($capeId),
+            $this->isApproved(Str::chopStart($capeId, self::STATIC_PREFIX)) => $this->approved->path($capeId),
             default => $this->special->path('defaultCape'),
         };
+    }
+
+    /**
+     * The cape itself if it is static, otherwise its first frame, cropped once and stored as static/{sha}.
+     */
+    public function getStaticTexture(string $capeId): string
+    {
+        $staticId = self::STATIC_PREFIX.$capeId;
+
+        if ($this->approved->exists($staticId)) {
+            return $staticId;
+        }
+
+        $asset = CosmeticAsset::bySha($capeId)->first();
+
+        if ($asset?->width !== null && $asset->height !== null && ! $asset->isAnimated()) {
+            return $capeId;
+        }
+
+        $image = ImageFactory::make($this->approved->path($capeId));
+        $asset?->update(['width' => $image->width(), 'height' => $image->height()]);
+
+        if ($image->height() <= $image->width() / 2) {
+            return $capeId;
+        }
+
+        $image->crop($image->width(), intdiv($image->width(), 2), 0, 0);
+        $this->approved->put($staticId, (string) $image->encode('png'));
+
+        return $staticId;
     }
 
     public function deleteCape(string $capeId): bool
