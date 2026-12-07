@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -18,6 +19,7 @@ use Illuminate\Support\Collection;
  * @property list<string>|null $merged_combine_hashes Combine hashes of combinations merged into this one, so their new reports land here
  * @property bool $handled
  * @property string|null $handled_version
+ * @property \Illuminate\Support\Carbon|null $handled_at Handled reports are pruned, with their coalesced reports, 30 days after this
  * @property \Illuminate\Support\Carbon|null $muted_at Muted reports are hidden from the unhandled list and never alert Discord
  * @property string|null $muted_by
  * @property array|null $comments
@@ -29,6 +31,7 @@ use Illuminate\Support\Collection;
 class CombinedCrashReport extends Model
 {
     use HasFactory;
+    use Prunable;
 
     protected $fillable = [
         'combine_hash',
@@ -43,7 +46,32 @@ class CombinedCrashReport extends Model
         'comments' => 'array',
         'spike_alerted_at' => 'datetime',
         'muted_at' => 'datetime',
+        'handled_at' => 'datetime',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(static function (CombinedCrashReport $combinedCrashReport): void {
+            if ($combinedCrashReport->handled !== $combinedCrashReport->getOriginal('handled')) {
+                $combinedCrashReport->handled_at = $combinedCrashReport->handled ? now() : null;
+            }
+        });
+    }
+
+    /**
+     * Handled reports are kept for 30 days; unhandled reports have no handled_at and are kept forever.
+     *
+     * @return Builder<static>
+     */
+    public function prunable(): Builder
+    {
+        return static::query()->where('handled_at', '<=', now()->subDays(30));
+    }
+
+    protected function pruning(): void
+    {
+        $this->crashReports()->delete();
+    }
 
     /**
      * The pgsql connection emulates prepares, which binds PHP booleans as integers; Postgres only accepts them as text.
