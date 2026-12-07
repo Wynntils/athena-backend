@@ -3,8 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AccountType;
-use App\Events\LoginEvent;
-use App\Events\SignUpEvent;
 use App\Http\Libraries\MinecraftFakeAuth;
 use App\Http\Requests\AuthRequest;
 use App\Http\Resources\AuthResponseResource;
@@ -60,12 +58,6 @@ class AuthController extends Controller
                 'auth_token' => \Str::uuid()->toString(),
                 'username' => $profile['name'],
             ]);
-
-            // Fire SignUp Event
-            SignUpEvent::dispatch($user, $request->userAgent(), 'Minecraft');
-        } else {
-            // Fire Login Event
-            LoginEvent::dispatch($user, $request->userAgent(), 'Minecraft');
         }
 
         $user->updateAccount($profile['name'], $request->validated('version'));
