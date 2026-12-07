@@ -354,44 +354,6 @@
                 "security": []
             }
         },
-        "/user/uploadConfigs": {
-            "post": {
-                "operationId": "user.uploadConfigs",
-                "summary": "Upload configuration files for the authenticated user",
-                "tags": [
-                    "User"
-                ],
-                "responses": {
-                    "200": {
-                        "description": "",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "type": "string"
-                                    },
-                                    "minItems": 0,
-                                    "maxItems": 0,
-                                    "additionalItems": false
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/AuthenticationException"
-                    },
-                    "422": {
-                        "$ref": "#/components/responses/ValidationException"
-                    }
-                },
-                "security": [
-                    {
-                        "AuthToken": []
-                    }
-                ]
-            }
-        },
         "/user/updateDiscord": {
             "post": {
                 "operationId": "user.updateDiscord",

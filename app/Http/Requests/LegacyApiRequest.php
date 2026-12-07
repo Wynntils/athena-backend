@@ -65,12 +65,4 @@ class LegacyApiRequest extends BaseRequest
             'password' => 'required|string',
         ];
     }
-
-    public function getUserConfig(): array
-    {
-        return [
-            'user' => 'required|string',
-            'configName' => 'required|string',
-        ];
-    }
 }

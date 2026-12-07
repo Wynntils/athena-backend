@@ -35,11 +35,6 @@ return [
             'root' => storage_path('app'),
         ],
 
-        'configs' => [
-            'driver' => 'local',
-            'root' => storage_path('app/configs'),
-        ],
-
         'queue' => [
             'driver' => 'local',
             'root' => storage_path('app/capes/queue'),

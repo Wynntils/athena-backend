@@ -12,7 +12,6 @@ use Auth;
 use Dedoc\Scramble\Attributes\ExcludeRouteFromDocs;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Facades\Image as ImageFactory;
@@ -33,35 +32,6 @@ class UserController extends Controller
         \Auth::user()?->updateDiscord($request->validated('id'), $request->validated('username'));
 
         return response()->json(['message' => 'Success'], 200);
-    }
-
-    /**
-     * Upload configuration files for the authenticated user
-     */
-    public function uploadConfigs(UserRequest $request): JsonResponse
-    {
-        $result = $uploadResult = [];
-        $result['results'] = &$uploadResult;
-
-        /** @var \App\Models\User $user */
-        $user = \Auth::user();
-        /** @var UploadedFile $config */
-        foreach ($request->validated('config') as $config) {
-            $fileResult = [];
-            $uploadResult[] = &$fileResult;
-            $fileResult['name'] = $config->getClientOriginalName();
-
-            $user->uploadConfig($config);
-            $fileResult['message'] = 'Configuration stored successfully';
-        }
-
-        return response()->json($result, 200);
-    }
-
-    #[ExcludeRouteFromDocs]
-    public function getConfigs(): JsonResponse
-    {
-        return response()->json(['configs' => Auth::user()?->getConfigs()], 200);
     }
 
     #[ExcludeRouteFromDocs]

@@ -3,7 +3,6 @@
 namespace App\Exceptions;
 
 use App\Http\Libraries\Notifications;
-use Composer\Semver\Comparator;
 use DiscordWebhook\EmbedColor;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
@@ -118,10 +117,6 @@ class Handler extends ExceptionHandler
                 \Log::error('Invalid user agent: '.$request->userAgent());
 
                 return parent::render($request, $exception);
-            }
-
-            if (Comparator::lessThan($version, '1.11.2') && $request->path() === 'user/uploadConfigs') {
-                return response()->json(['message' => 'This version of Wynntils does not meet new configuration standards. Please update.'], 400);
             }
 
             if ($request->input('authToken') !== null) {
