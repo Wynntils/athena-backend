@@ -183,6 +183,15 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
         return ! empty($capeTexture) && Storage::disk('approved')->exists($capeTexture);
     }
 
+    public function canUseAnimatedCape(): bool
+    {
+        return in_array($this->account_type, [
+            AccountType::DONATOR,
+            AccountType::CONTENT_TEAM,
+            AccountType::MODERATOR,
+        ], true);
+    }
+
     public function hasPart($part): bool
     {
         $cosmeticInfo = $this->cosmetic_info ?? [];
@@ -205,6 +214,16 @@ class User extends Model implements AuthenticatableContract, AuthorizableContrac
 
     public function getFormattedTexture(): string
     {
-        return $this->isTextureValid() ? ($this->cosmetic_info['capeTexture'] ?? 'defaultCape') : 'defaultCape';
+        if (! $this->isTextureValid()) {
+            return 'defaultCape';
+        }
+
+        $capeTexture = $this->cosmetic_info['capeTexture'];
+
+        if ($this->canUseAnimatedCape()) {
+            return $capeTexture;
+        }
+
+        return app(\App\Http\Libraries\CapeManager::class)->getStaticTexture($capeTexture);
     }
 }
