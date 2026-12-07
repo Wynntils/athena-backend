@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 /**
  * A group of coalesced crash reports whose traces are identical up to the first Wynntils mixin frame.
@@ -19,7 +20,7 @@ use Illuminate\Support\Collection;
  * @property list<string>|null $merged_combine_hashes Combine hashes of combinations merged into this one, so their new reports land here
  * @property bool $handled
  * @property string|null $handled_version
- * @property \Illuminate\Support\Carbon|null $handled_at Handled reports are pruned, with their coalesced reports, 30 days after this
+ * @property \Illuminate\Support\Carbon|null $handled_at Handled reports are pruned, with their coalesced reports, once this and their last occurrence are 30 days old
  * @property \Illuminate\Support\Carbon|null $muted_at Muted reports are hidden from the unhandled list and never alert Discord
  * @property string|null $muted_by
  * @property array|null $comments
@@ -52,6 +53,10 @@ class CombinedCrashReport extends Model
     protected static function booted(): void
     {
         static::saving(static function (CombinedCrashReport $combinedCrashReport): void {
+            if ($combinedCrashReport->isDirty('handled_at')) {
+                return;
+            }
+
             if ($combinedCrashReport->handled !== $combinedCrashReport->getOriginal('handled')) {
                 $combinedCrashReport->handled_at = $combinedCrashReport->handled ? now() : null;
             }
@@ -59,18 +64,51 @@ class CombinedCrashReport extends Model
     }
 
     /**
-     * Handled reports are kept for 30 days; unhandled reports have no handled_at and are kept forever.
+     * Reports handled at least 30 days ago with no new occurrences for 30 days. A handled report keeps receiving
+     * occurrences from versions it was handled for, so it is only pruned once it has gone quiet.
      *
      * @return Builder<static>
      */
     public function prunable(): Builder
     {
-        return static::query()->where('handled_at', '<=', now()->subDays(30));
+        $cutoff = now()->subDays(30);
+
+        return static::query()
+            ->where('handled', 'true')
+            ->where('handled_at', '<=', $cutoff)
+            ->where('updated_at', '<=', $cutoff)
+            ->whereDoesntHave('crashReports', static function (Builder $crashReportQuery) use ($cutoff): void {
+                $crashReportQuery->where('updated_at', '>', $cutoff);
+            });
     }
 
-    protected function pruning(): void
+    /**
+     * Delete the report, its coalesced reports and the merge/split history that snapshots them, in one transaction.
+     * The row is locked and checked again so an occurrence attached since the prunable query ran keeps it alive.
+     */
+    public function prune(): bool
     {
-        $this->crashReports()->delete();
+        return DB::transaction(function (): bool {
+            if ($this->prunable()->whereKey($this->getKey())->lockForUpdate()->first(['id']) === null) {
+                return false;
+            }
+
+            $crashReportIds = $this->crashReports()->pluck('id')->all();
+
+            CrashReportAction::query()
+                ->where(function (Builder $actionQuery) use ($crashReportIds): void {
+                    $actionQuery->whereJsonContains('combination_ids', $this->getKey());
+
+                    foreach ($crashReportIds as $crashReportId) {
+                        $actionQuery->orWhereJsonContains('payload->crash_report_ids', $crashReportId);
+                    }
+                })
+                ->delete();
+
+            $this->crashReports()->delete();
+
+            return (bool) $this->delete();
+        });
     }
 
     /**

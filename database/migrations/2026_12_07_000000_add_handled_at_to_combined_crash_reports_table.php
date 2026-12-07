@@ -14,6 +14,8 @@ return new class extends Migration
     {
         Schema::table('combined_crash_reports', function (Blueprint $table) {
             $table->timestamp('handled_at')->nullable()->after('handled_version');
+
+            $table->index('handled_at');
         });
 
         // Reports handled before this column existed get a full retention period from now instead of being pruned at once.
@@ -26,6 +28,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('combined_crash_reports', function (Blueprint $table) {
+            $table->dropIndex(['handled_at']);
             $table->dropColumn('handled_at');
         });
     }
