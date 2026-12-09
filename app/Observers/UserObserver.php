@@ -7,6 +7,11 @@ use Illuminate\Support\Facades\Cache;
 
 class UserObserver
 {
+    public function created(User $user): void
+    {
+        Cache::forget("user-{$user->id}");
+    }
+
     /**
      * Handle the User "updated" event.
      */
