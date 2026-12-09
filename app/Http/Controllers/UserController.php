@@ -297,7 +297,8 @@ class UserController extends Controller
     private function getUser($user): User
     {
         $user = Cache::remember("user-{$user}", 3600, function () use ($user) {
-            return User::find($user);
+            // false, not null: Cache::remember never stores null. UserObserver::created forgets it.
+            return User::find($user) ?? false;
         });
 
         if (! $user) {
