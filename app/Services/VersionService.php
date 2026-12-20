@@ -72,7 +72,9 @@ class VersionService
             'changelog' => route('version.changelog', [$latest['tag_name']]),
         ];
 
-        if (str($asset['name'])->contains('+MC-')) {
+        if ($requestedMcVersion) {
+            $response['supportedMcVersion'] = $requestedMcVersion;
+        } elseif (str($asset['name'])->contains('+MC-')) {
             $response['supportedMcVersion'] = (string) str($asset['name'])->after('+MC-')->before('.jar');
         }
 
